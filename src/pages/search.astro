@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/paths';
+
+const indexUrl = withBase('/search-index.json');
+const articlePrefix = withBase('/articles/');
+---
+<BaseLayout title="Search" description="Search all published INK essays, claims, and tags.">
+  <p class="eyebrow">Instant Client-Side Search</p>
+  <h1 class="hero-title" style="margin-bottom:1.25rem;">Search Essays</h1>
+  <input type="search" id="ink-search" class="search-input" placeholder="Search by topic, study, engineering concept, or tag…" aria-label="Search essays" />
+  <div id="ink-search-results" class="article-card-list" data-index-url={indexUrl} data-article-prefix={articlePrefix}></div>
+
+  <script is:inline>
+    (async function () {
+      var input = document.getElementById('ink-search');
+      var resultsEl = document.getElementById('ink-search-results');
+      if (!resultsEl) return;
+      var indexUrl = resultsEl.getAttribute('data-index-url') || '/search-index.json';
+      var prefix = resultsEl.getAttribute('data-article-prefix') || '/articles/';
+      var docs = [];
+      try {
+        var r = await fetch(indexUrl);
+        docs = await r.json();
+      } catch (e) {}
+
+      function render(list) {
+        resultsEl.textContent = '';
+        if (list.length === 0) {
+          var empty = document.createElement('p');
+          empty.style.cssText = 'color:var(--muted);font-family:var(--font-ui);';
+          empty.textContent = 'No matching essays found.';
+          resultsEl.appendChild(empty);
+          return;
+        }
+        list.forEach(function (d) {
+          var card = document.createElement('article');
+          card.className = 'article-card';
+          var meta = document.createElement('div');
+          meta.className = 'meta-row';
+          meta.textContent = d.date + ' · ' + d.readingTime + ' min read';
+          var h3 = document.createElement('h3');
+          var a = document.createElement('a');
+          a.href = prefix + encodeURIComponent(d.slug) + '/';
+          a.textContent = d.title;
+          h3.appendChild(a);
+          var p = document.createElement('p');
+          p.style.cssText = 'margin:0;color:var(--muted);font-size:0.92rem;';
+          p.textContent = d.subtitle;
+          card.appendChild(meta);
+          card.appendChild(h3);
+          card.appendChild(p);
+          resultsEl.appendChild(card);
+        });
+      }
+
+      render(docs);
+      if (input) {
+        input.addEventListener('input', function () {
+          var q = input.value.trim().toLowerCase();
+          if (!q) { render(docs); return; }
+          var terms = q.split(/\s+/);
+          var filtered = docs.filter(function (d) {
+            var hay = (d.title + ' ' + d.subtitle + ' ' + d.categories.join(' ') + ' ' + d.tags.join(' ') + ' ' + d.excerpt).toLowerCase();
+            return terms.every(function (t) { return hay.includes(t); });
+          });
+          render(filtered);
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

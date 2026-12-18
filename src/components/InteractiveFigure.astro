@@ -1,0 +1,131 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { withBase } from '../utils/paths';
+
+interface VisualMeta {
+  kind: string;
+  title: string;
+  caption: string;
+  accessibleDescription: string;
+  assumptionsOrMethod: string;
+  sourceAttribution: string;
+  svgPath: string;
+  interactiveConfigPath?: string | null;
+  interactiveData?: any;
+}
+
+interface Props {
+  visual: VisualMeta;
+  index: number;
+}
+
+const { visual, index } = Astro.props;
+const figId = `ink-fig-${index}`;
+
+function normalizeParsed(parsed: any) {
+  if (!parsed) return null;
+  const rawItems = parsed.items || parsed.Items || [];
+  if (!Array.isArray(rawItems) || rawItems.length === 0) return null;
+  return {
+    kind: parsed.kind || parsed.Kind,
+    unit: parsed.unit || parsed.Unit,
+    assumptions: parsed.assumptions || parsed.Assumptions,
+    attribution: parsed.attribution || parsed.Attribution,
+    items: rawItems.map((it: any) => ({
+      label: it.label ?? it.Label ?? '',
+      value: it.value ?? it.Value ?? 0,
+      displayValue: it.displayValue ?? it.DisplayValue ?? '',
+      detail: it.detail ?? it.Detail ?? '',
+      category: it.category ?? it.Category ?? 'evidence',
+      citationRef: it.citationRef ?? it.CitationRef ?? ''
+    }))
+  };
+}
+
+let interactiveData = normalizeParsed(visual.interactiveData);
+if (!interactiveData && visual.interactiveConfigPath) {
+  try {
+    const cleanRel = visual.interactiveConfigPath.replace(/^\/+/, '');
+    const fullPath = path.join(process.cwd(), 'public', cleanRel);
+    if (fs.existsSync(fullPath)) {
+      interactiveData = normalizeParsed(JSON.parse(fs.readFileSync(fullPath, 'utf-8')));
+    }
+  } catch {
+    interactiveData = null;
+  }
+}
+---
+<figure class="ink-figure" id={figId} aria-label={visual.title}>
+  <div class="ink-figure-head">
+    <h3 class="ink-figure-title">{visual.title}</h3>
+    {interactiveData?.items && interactiveData.items.length > 0 && (
+      <div class="ink-figure-tabs" role="tablist" aria-label={`Display modes for ${visual.title}`}>
+        <button type="button" class="ink-tab-btn active" data-fig={figId} data-panel="graphic" role="tab" aria-selected="true">Visual</button>
+        <button type="button" class="ink-tab-btn" data-fig={figId} data-panel="inspect" role="tab" aria-selected="false">Inspect Data</button>
+        <button type="button" class="ink-tab-btn" data-fig={figId} data-panel="method" role="tab" aria-selected="false">Basis & Sources</button>
+      </div>
+    )}
+  </div>
+
+  <div data-fig-panel={figId} data-panel-name="graphic">
+    <img src={withBase(visual.svgPath)} alt={visual.accessibleDescription} class="ink-figure-svg" />
+  </div>
+
+  {interactiveData?.items && interactiveData.items.length > 0 && (
+    <>
+      <div data-fig-panel={figId} data-panel-name="inspect" hidden>
+        <div class="ink-interactive-list">
+          {interactiveData.items.map((item: any, idx: number) => (
+            <button type="button" class={`ink-interactive-item ${idx === 0 ? 'selected' : ''}`} data-expand-item>
+              <div class="ink-item-row">
+                <span>{item.label}</span>
+                <span class="ink-item-val">{item.displayValue} {item.citationRef || ''}</span>
+              </div>
+              <p class="ink-item-detail">{item.detail}</p>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div data-fig-panel={figId} data-panel-name="method" hidden>
+        <div class="ink-interactive-item" style="cursor:default;">
+          <p style="margin:0 0 0.5rem;"><strong>Unit / Basis:</strong> {interactiveData.unit || 'Verified source comparison'}</p>
+          <p style="margin:0 0 0.5rem;"><strong>Method & Assumptions:</strong> {visual.assumptionsOrMethod}</p>
+          <p style="margin:0;"><strong>Sources:</strong> {visual.sourceAttribution}</p>
+        </div>
+      </div>
+    </>
+  )}
+
+  <figcaption class="ink-figure-foot">
+    {visual.caption} <span style="opacity:0.85;">({visual.sourceAttribution})</span>
+  </figcaption>
+</figure>
+
+<script is:inline>
+  if (!window.__inkFigBound) {
+    window.__inkFigBound = true;
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('.ink-tab-btn');
+      if (btn) {
+        var fig = btn.getAttribute('data-fig');
+        var panel = btn.getAttribute('data-panel');
+        document.querySelectorAll('.ink-tab-btn[data-fig="' + fig + '"]').forEach(function (b) {
+          var isAct = b === btn;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-fig-panel="' + fig + '"]').forEach(function (p) {
+          p.hidden = p.getAttribute('data-panel-name') !== panel;
+        });
+      }
+      var item = e.target.closest('[data-expand-item]');
+      if (item && item.parentElement) {
+        item.parentElement.querySelectorAll('[data-expand-item]').forEach(function (el) {
+          el.classList.toggle('selected', el === item);
+        });
+      }
+    });
+  }
+</script>

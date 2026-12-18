@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+---
+<BaseLayout title="About" description={`About ${SITE.name} and ${SITE.author}.`}>
+  <div class="prose">
+    <p class="eyebrow">About {SITE.name}</p>
+    <h1 class="hero-title" style="margin-bottom:1.5rem;">{SITE.author}</h1>
+    <p>{SITE.authorBio}</p>
+    <h2>How Essays Here Are Built</h2>
+    <p>
+      Every piece on {SITE.name} starts from a small, everyday question and follows primary records — peer-reviewed papers, engineering postmortems, public datasets, and original experiments — until the evidence genuinely sharpens or changes what a reader thought they already understood.
+    </p>
+    <h2>Verification & Disclosure Charter</h2>
+    <p>
+      Research, drafting, and passage-level fact checking run locally on Apple Silicon using open-weight models and public archives. Before any article is published here, every material factual claim must be verified directly against its verbatim source passage, counter-evidence must be actively tested, and a transparent AI assistance disclosure is printed on the page. Private databases, unpublished drafts, and local research notes stay strictly off this repository.
+    </p>
+  </div>
+</BaseLayout>

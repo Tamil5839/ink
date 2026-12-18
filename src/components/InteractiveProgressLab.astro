@@ -1,0 +1,173 @@
+---
+// Reviewed local interactive demonstration for "Why does a progress bar get stuck at 99%?"
+// Compares identical 8.0-second wall-clock waits across naive OS phase accounting vs perceptual pacing curves.
+---
+<section class="ink-lab" id="progress-bar-lab" aria-label="Interactive Progress Bar 99% Stall Demonstration">
+  <div class="ink-figure-head">
+    <div>
+      <p class="eyebrow" style="margin-bottom:0.25rem;">Interactive Experiment · Identical 8.0-Second Wait</p>
+      <h3 class="ink-figure-title">Watch four bars finish at the exact same instant</h3>
+    </div>
+    <span class="pb-clock" id="pb-clock">Elapsed: 0.00 s / 8.00 s</span>
+  </div>
+
+  <p style="font-size:0.86rem;color:var(--muted);margin:0 0 1rem;line-height:1.55;">
+    Press <strong>Run 8-Second Comparison</strong>. Every bar below completes in exactly 8.00 seconds, yet their displayed percentages diverge dramatically depending on how work phases are weighted and animated. Adjust the hidden finalization slider to see how an unmeasured <code>fsync()</code> or checksum pass traps a bar at 99%.
+  </p>
+
+  <div class="pb-controls">
+    <button type="button" class="pb-btn" id="pb-run">Run 8-Second Comparison</button>
+    <button type="button" class="pb-btn secondary" id="pb-reset">Reset</button>
+    <label style="font-size:0.8rem;color:var(--ink-soft);display:inline-flex;align-items:center;gap:0.5rem;">
+      <span>Hidden final commit share: <strong id="pb-tail-label" style="font-family:var(--font-mono);">45%</strong></span>
+      <input type="range" id="pb-tail-slider" min="10" max="65" value="45" step="5" aria-label="Hidden final commit duration percentage" />
+    </label>
+  </div>
+
+  <div class="pb-row">
+    <div class="pb-row-head">
+      <strong>1. Naive Byte-Counter Bar (The 99% Trap)</strong>
+      <span class="pb-pct" id="pb-pct-naive">0%</span>
+    </div>
+    <div class="pb-track" role="progressbar" aria-label="Naive byte-counter progress bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pb-aria-naive">
+      <div class="pb-fill warn" id="pb-fill-naive"></div>
+    </div>
+    <div class="pb-phase" id="pb-phase-naive">Ready — counts network bytes only; ignores verify + fsync() tail</div>
+  </div>
+
+  <div class="pb-row">
+    <div class="pb-row-head">
+      <strong>2. Uniform Linear Bar (True Wall-Clock Ratio)</strong>
+      <span class="pb-pct" id="pb-pct-linear">0%</span>
+    </div>
+    <div class="pb-track" role="progressbar" aria-label="Uniform linear progress bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pb-aria-linear">
+      <div class="pb-fill" id="pb-fill-linear"></div>
+    </div>
+    <div class="pb-phase" id="pb-phase-linear">Ready — constant velocity (requires knowing total duration in advance)</div>
+  </div>
+
+  <div class="pb-row">
+    <div class="pb-row-head">
+      <strong>3. Accelerating Curve (Harrison et al., 2007)</strong>
+      <span class="pb-pct" id="pb-pct-accel">0%</span>
+    </div>
+    <div class="pb-track" role="progressbar" aria-label="Accelerating curve progress bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pb-aria-accel">
+      <div class="pb-fill" id="pb-fill-accel"></div>
+    </div>
+    <div class="pb-phase" id="pb-phase-accel">Ready — slow start, faster finish (avoids late stalls; feels shorter in lab tests)</div>
+  </div>
+
+  <div class="pb-row" style="margin-bottom:0;">
+    <div class="pb-row-head">
+      <strong>4. Opposing-Ripple Bar (Harrison et al., 2010)</strong>
+      <span class="pb-pct" id="pb-pct-rib">0%</span>
+    </div>
+    <div class="pb-track" role="progressbar" aria-label="Opposing ripple progress bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pb-aria-rib">
+      <div class="pb-fill ribbed" id="pb-fill-rib"></div>
+    </div>
+    <div class="pb-phase" id="pb-phase-rib">Ready — backward-moving ribs create perceived velocity (respects reduced-motion)</div>
+  </div>
+
+  <noscript>
+    <p class="ink-figure-foot">
+      Interactive comparison requires JavaScript. Conceptually: when a bar measures only file transfer bytes (55% of wall time) and omits checksum verification plus disk <code>fsync()</code> (45% of wall time), it reaches 99% at 4.4s and freezes there for 3.6s before jumping to 100%.
+    </p>
+  </noscript>
+
+  <p class="ink-figure-foot">
+    <strong>Model Assumptions:</strong> Fixed 8.0-second simulation illustrating phase-accounting distortion vs. perceptual curves reported in Chris Harrison et al. (UIST 2007; CHI 2010). Animation disables automatically when <code>prefers-reduced-motion: reduce</code> is enabled.
+  </p>
+</section>
+
+<script is:inline>
+  (function () {
+    var runBtn = document.getElementById('pb-run');
+    var resetBtn = document.getElementById('pb-reset');
+    var slider = document.getElementById('pb-tail-slider');
+    var tailLabel = document.getElementById('pb-tail-label');
+    var clockEl = document.getElementById('pb-clock');
+    if (!runBtn || !resetBtn || !slider) return;
+
+    var DURATION_MS = 8000;
+    var rafId = null;
+    var startTime = 0;
+
+    function setBar(key, pct, phaseText) {
+      var clamped = Math.max(0, Math.min(100, pct));
+      var fill = document.getElementById('pb-fill-' + key);
+      var txt = document.getElementById('pb-pct-' + key);
+      var aria = document.getElementById('pb-aria-' + key);
+      var ph = document.getElementById('pb-phase-' + key);
+      if (fill) fill.style.width = clamped.toFixed(1) + '%';
+      if (txt) txt.textContent = Math.round(clamped) + '%';
+      if (aria) aria.setAttribute('aria-valuenow', String(Math.round(clamped)));
+      if (ph && phaseText) ph.textContent = phaseText;
+    }
+
+    function resetAll() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      if (clockEl) clockEl.textContent = 'Elapsed: 0.00 s / 8.00 s';
+      setBar('naive', 0, 'Ready — counts network bytes only; ignores verify + fsync() tail');
+      setBar('linear', 0, 'Ready — constant velocity (requires knowing total duration in advance)');
+      setBar('accel', 0, 'Ready — slow start, faster finish (avoids late stalls)');
+      setBar('rib', 0, 'Ready — backward-moving ribs create perceived velocity');
+    }
+
+    slider.addEventListener('input', function () {
+      if (tailLabel) tailLabel.textContent = slider.value + '%';
+    });
+
+    resetBtn.addEventListener('click', resetAll);
+
+    runBtn.addEventListener('click', function () {
+      resetAll();
+      var tailFrac = Number(slider.value) / 100;
+      var byteFrac = 1 - tailFrac;
+      startTime = performance.now();
+
+      function tick(now) {
+        var elapsed = Math.min(DURATION_MS, now - startTime);
+        var u = elapsed / DURATION_MS; // 0..1 true wall-clock progress
+        if (clockEl) clockEl.textContent = 'Elapsed: ' + (elapsed / 1000).toFixed(2) + ' s / 8.00 s';
+
+        // 1. Naive byte counter hits 99% as soon as download bytes finish, then stalls during verify + fsync()
+        var naivePct, naivePhase;
+        if (u < byteFrac) {
+          naivePct = (u / byteFrac) * 99;
+          naivePhase = u < byteFrac * 0.65
+            ? 'Phase 1/4: Streaming compressed payload over network…'
+            : 'Phase 2/4: Unpacking archive entries to staging directory…';
+        } else if (u < 1) {
+          naivePct = 99;
+          var tailProgress = (u - byteFrac) / tailFrac;
+          naivePhase = tailProgress < 0.5
+            ? 'STALLED AT 99% — Phase 3/4: Verifying cryptographic signature & SHA-256 checksum…'
+            : 'STALLED AT 99% — Phase 4/4: Flushing dirty buffers with fsync() & atomic rename…';
+        } else {
+          naivePct = 100;
+          naivePhase = 'Complete at 8.00 s (spent ' + (tailFrac * 8).toFixed(1) + ' s frozen at 99%)';
+        }
+        setBar('naive', naivePct, naivePhase);
+
+        // 2. True uniform linear
+        setBar('linear', u * 100, u < 1 ? 'Weighted steadily across transfer + verify + fsync()' : 'Complete at 8.00 s');
+
+        // 3. Accelerating curve (cubic-ish power curve matching Harrison 2007 faster finish)
+        var accelPct = Math.pow(u, 1.85) * 100;
+        setBar('accel', accelPct, u < 1 ? 'Accelerating late finish — no final pause' : 'Complete at 8.00 s (same wall time, felt faster)');
+
+        // 4. Opposing-ripple linear
+        setBar('rib', u * 100, u < 1 ? 'Backward-moving texture cues forward motion' : 'Complete at 8.00 s');
+
+        if (elapsed < DURATION_MS) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          rafId = null;
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    });
+  })();
+</script>

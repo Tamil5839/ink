@@ -1,0 +1,159 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import InteractiveFigure from '../../components/InteractiveFigure.astro';
+import InteractiveProgressLab from '../../components/InteractiveProgressLab.astro';
+import { withBase } from '../../utils/paths';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({
+    params: { slug: entry.data.slugOverride || entry.id.replace(/\.md$/, '') },
+    props: { entry, allArticles: articles }
+  }));
+}
+
+const { entry, allArticles } = Astro.props;
+const { Content, headings } = await render(entry);
+const slug = entry.data.slugOverride || entry.id.replace(/\.md$/, '');
+const fmtDate = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+let visuals: any[] = [];
+if (entry.data.visualsJson) {
+  try {
+    visuals = JSON.parse(entry.data.visualsJson).filter((v: any) => v.kind !== 'cover');
+  } catch {
+    visuals = [];
+  }
+}
+
+const showProgressLab =
+  entry.data.interactiveDemo === 'progress-bar-lab' ||
+  /progress\s*bar|99%/i.test(`${entry.data.title} ${entry.data.subtitle} ${slug}`);
+
+const related = allArticles
+  .filter((a) => (a.data.slugOverride || a.id.replace(/\.md$/, '')) !== slug)
+  .map((a) => {
+    const shared = a.data.categories.filter((c) => entry.data.categories.includes(c)).length * 2 +
+                   a.data.tags.filter((t) => entry.data.tags.includes(t)).length;
+    return { a, shared };
+  })
+  .sort((x, y) => y.shared - x.shared)
+  .slice(0, 2)
+  .map((x) => x.a);
+---
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  canonicalUrl={entry.data.canonicalUrl}
+  ogImage={entry.data.coverImage}
+  showReadingProgress={true}
+  articleMeta={{
+    publishedTime: entry.data.pubDate.toISOString(),
+    author: entry.data.author,
+    tags: entry.data.tags
+  }}
+>
+  <article>
+    <header class="article-header">
+      <div class="meta-row">
+        {entry.data.categories.map((cat) => (
+          <a href={withBase(`/categories/${cat.toLowerCase().replace(/\s+/g, '-')}/`)} class="pill">{cat}</a>
+        ))}
+        <span>{fmtDate(entry.data.pubDate)}</span>
+        <span>· {entry.data.readingTime} min read</span>
+        <span>· {entry.data.wordCount.toLocaleString()} words</span>
+      </div>
+      <h1 class="article-title">{entry.data.title}</h1>
+      <p class="article-subtitle">{entry.data.subtitle}</p>
+      <div class="meta-row">
+        <span>By <strong>{entry.data.author}</strong></span>
+        <span>· Verified Claims: <strong>{entry.data.verifiedClaims}/{entry.data.totalClaims}</strong></span>
+      </div>
+    </header>
+
+    {entry.data.coverImage && (
+      <figure class="article-cover-figure">
+        <img src={withBase(entry.data.coverImage)} alt={`Editorial cover plate for ${entry.data.title}`} />
+      </figure>
+    )}
+
+    {headings.length > 0 && (
+      <details class="mobile-toc">
+        <summary>Table of Contents ({headings.filter((h) => h.depth <= 3).length} sections)</summary>
+        <ul>
+          {headings.filter((h) => h.depth <= 3).map((h) => (
+            <li><a href={`#${h.slug}`}>{h.text}</a></li>
+          ))}
+        </ul>
+      </details>
+    )}
+
+    <div class="article-layout">
+      <div class="prose">
+        {entry.data.whatResearchChanged && (
+          <aside class="discovery-callout">
+            <strong>What the Primary Record Changed</strong>
+            {entry.data.whatResearchChanged}
+          </aside>
+        )}
+
+        {showProgressLab && <InteractiveProgressLab />}
+
+        <Content />
+
+        {visuals.length > 0 && (
+          <section aria-label="Evidence Graphics & Interactive Figures">
+            <h2>Visual Evidence & Data Breakdown</h2>
+            {visuals.map((v, idx) => (
+              <InteractiveFigure visual={v} index={idx} />
+            ))}
+          </section>
+        )}
+
+        <aside class="colophon-box" aria-label="Verification and AI Disclosure">
+          <h4>Verification & AI Assistance Disclosure</h4>
+          <p style="margin:0 0 0.6rem;">{entry.data.aiDisclosure}</p>
+          <p style="margin:0;color:var(--muted);font-size:0.78rem;">
+            Topics: {entry.data.tags.map((t) => `#${t}`).join('  ')}
+          </p>
+        </aside>
+      </div>
+
+      {headings.length > 0 && (
+        <aside class="toc-rail" aria-label="Table of contents">
+          <h4>Contents</h4>
+          <ul>
+            {showProgressLab && <li><a href="#progress-bar-lab">Interactive 99% Lab</a></li>}
+            {headings.filter((h) => h.depth <= 3).map((h) => (
+              <li style={h.depth === 3 ? 'padding-left:0.75rem;' : undefined}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+
+    {related.length > 0 && (
+      <section style="margin-top:4rem;padding-top:2rem;border-top:1px solid var(--rule);" aria-label="Related Essays">
+        <p class="eyebrow">Continue Reading</p>
+        <div class="article-card-list">
+          {related.map((rel) => {
+            const rSlug = rel.data.slugOverride || rel.id.replace(/\.md$/, '');
+            return (
+              <article class="article-card">
+                <div class="meta-row">
+                  <span>{fmtDate(rel.data.pubDate)}</span>
+                  <span>· {rel.data.readingTime} min read</span>
+                </div>
+                <h3><a href={withBase(`/articles/${rSlug}/`)}>{rel.data.title}</a></h3>
+                <p style="margin:0;color:var(--muted);font-size:0.9rem;">{rel.data.subtitle}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>

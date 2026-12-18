@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/paths';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  const cats = new Map<string, string>();
+  for (const a of articles) {
+    for (const c of a.data.categories) {
+      cats.set(c.toLowerCase().replace(/\s+/g, '-'), c);
+    }
+  }
+  return [...cats.entries()].map(([slug, label]) => ({
+    params: { category: slug },
+    props: {
+      label,
+      articles: articles.filter((a) =>
+        a.data.categories.some((c) => c.toLowerCase().replace(/\s+/g, '-') === slug)
+      )
+    }
+  }));
+}
+
+const { label, articles } = Astro.props;
+const slugOf = (a: typeof articles[number]) => a.data.slugOverride || a.id.replace(/\.md$/, '');
+---
+<BaseLayout title={`Topic: ${label}`}>
+  <p class="eyebrow"><a href={withBase('/categories/')} style="text-decoration:none;">Topics</a> / {label}</p>
+  <h1 class="hero-title" style="margin-bottom:2rem;">{label}</h1>
+  <div class="article-card-list">
+    {articles.map((art) => (
+      <article class="article-card">
+        <div class="meta-row">
+          <span>{art.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+          <span>· {art.data.readingTime} min read</span>
+        </div>
+        <h3><a href={withBase(`/articles/${slugOf(art)}/`)}>{art.data.title}</a></h3>
+        <p style="margin:0;color:var(--muted);font-size:0.93rem;">{art.data.subtitle}</p>
+      </article>
+    ))}
+  </div>
+</BaseLayout>

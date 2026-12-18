@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/paths';
+
+const articles = await getCollection('articles');
+const counts = new Map<string, number>();
+for (const a of articles) {
+  for (const c of a.data.categories) {
+    counts.set(c, (counts.get(c) || 0) + 1);
+  }
+}
+const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+---
+<BaseLayout title="Topics" description="Browse INK investigations by subject category.">
+  <p class="eyebrow">Topics & Disciplines</p>
+  <h1 class="hero-title" style="margin-bottom:2rem;">Topics</h1>
+  <div style="display:flex;flex-wrap:wrap;gap:0.9rem;">
+    {sorted.map(([cat, count]) => (
+      <a
+        href={withBase(`/categories/${cat.toLowerCase().replace(/\s+/g, '-')}/`)}
+        style="display:inline-flex;align-items:center;gap:0.6rem;padding:0.75rem 1.15rem;background:var(--surface);border:1px solid var(--rule);border-radius:8px;text-decoration:none;color:var(--ink);font-family:var(--font-ui);font-weight:600;"
+      >
+        <span>{cat}</span>
+        <span class="pill">{count}</span>
+      </a>
+    ))}
+  </div>
+</BaseLayout>
