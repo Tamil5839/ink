@@ -1,0 +1,38 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" role="img" aria-label="Editorial cover illustration for Why Progress Bars Freeze at 99%">
+  <defs>
+    <linearGradient id="bg99" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#192F2B"/>
+      <stop offset="100%" stop-color="#0E1B18"/>
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2B7A69"/>
+      <stop offset="88%" stop-color="#4AA48C"/>
+      <stop offset="100%" stop-color="#E26D47"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="540" rx="14" fill="url(#bg99)"/>
+  <g stroke="#FAF7EE" stroke-opacity="0.06" stroke-width="1">
+    <line x1="72" y1="90" x2="1128" y2="90"/>
+    <line x1="72" y1="450" x2="1128" y2="450"/>
+    <line x1="360" y1="90" x2="360" y2="450"/>
+    <line x1="780" y1="90" x2="780" y2="450"/>
+  </g>
+  <text x="72" y="72" font-family="'JetBrains Mono', monospace" font-size="13" letter-spacing="2.4" fill="#F2BE79" font-weight="600">INK · COMPUTING &amp; HUMAN PERCEPTION · ESSAY NO. 01</text>
+  <text x="1128" y="72" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="13" fill="#B8C5BE">7 PRIMARY SOURCES · KALAIYARASAN B.</text>
+
+  <!-- Stylized stalled progress bar at 99% -->
+  <rect x="72" y="138" width="1056" height="44" rx="8" fill="#11221F" stroke="#35524B" stroke-width="1.5"/>
+  <rect x="74" y="140" width="1040" height="40" rx="6" fill="url(#barGrad)"/>
+  <!-- The stubborn 1% unmeasured tail -->
+  <rect x="1116" y="140" width="10" height="40" rx="2" fill="#E26D47" opacity="0.28"/>
+  <line x1="1114" y1="120" x2="1114" y2="212" stroke="#E26D47" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="1114" y="232" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="13" fill="#F4A387" font-weight="600">99% — UNMEASURED TAIL PHASE (FSYNC · VERIFY · LOCKS)</text>
+  <text x="72" y="232" font-family="'JetBrains Mono', monospace" font-size="12" fill="#9BB0A7">0% COUNTABLE WORK (BYTES / FILES)</text>
+
+  <!-- Headline & Subtitle -->
+  <text x="72" y="316" font-family="'Newsreader', Georgia, serif" font-size="50" font-weight="600" fill="#FAF6EC">Why Progress Bars Freeze at 99%</text>
+  <text x="72" y="368" font-family="'Newsreader', Georgia, serif" font-size="34" font-style="italic" fill="#F2BE79">— and What Three Labs Disagree About</text>
+  <text x="72" y="420" font-family="'Instrument Sans', -apple-system, sans-serif" font-size="18" fill="#C4D0CA">Non-clairvoyant operating systems, EMA/DEMA estimation limits, and 20 years of conflicting HCI experiments.</text>
+
+  <text x="72" y="494" font-family="'JetBrains Mono', monospace" font-size="12" fill="#8EA299">Verified against primary papers: Harrison (UIST 2007, CHI 2010) · Gronier &amp; Baudet (2019, N=1,127) · Benomar et al. (arXiv 2025) · Wang et al. (Perception 2026)</text>
+</svg>

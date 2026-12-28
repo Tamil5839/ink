@@ -1,0 +1,43 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" aria-label="Three-layer anatomy of why a progress bar stalls at 99%">
+  <rect width="960" height="320" rx="10" fill="#FCFBF7" stroke="#DCD5C7"/>
+  <text x="32" y="36" font-family="'JetBrains Mono', monospace" font-size="11" letter-spacing="1.6" fill="#215A4D" font-weight="600">CONCEPTUAL ARCHITECTURE · GROUNDED IN VERIFIED SOURCES</text>
+  <text x="32" y="64" font-family="'Newsreader', Georgia, serif" font-size="23" font-weight="600" fill="#171614">Three Colliding Systems Behind Every 99% Stall</text>
+
+  <!-- Box 1 -->
+  <rect x="32" y="92" width="282" height="196" rx="8" fill="#F4F1EA" stroke="#DCD5C7"/>
+  <text x="50" y="120" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#215A4D">1 · OS &amp; SCHEDULING</text>
+  <text x="50" y="146" font-family="'Newsreader', Georgia, serif" font-size="19" font-weight="600" fill="#171614">Non-Clairvoyance</text>
+  <text x="50" y="174" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">Job length is unknown until</text>
+  <text x="50" y="192" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">completion. Progress bars are</text>
+  <text x="50" y="210" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">stochastic or adversarial signals,</text>
+  <text x="50" y="228" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">never exact prophecies.</text>
+  <text x="50" y="266" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#6E6A60">Source: Benomar et al. (arXiv 2025)</text>
+
+  <!-- Arrow 1->2 -->
+  <path d="M318 190 L336 190" stroke="#A63D25" stroke-width="2"/>
+  <polygon points="336,185 344,190 336,195" fill="#A63D25"/>
+
+  <!-- Box 2 -->
+  <rect x="344" y="92" width="282" height="196" rx="8" fill="#F4F1EA" stroke="#DCD5C7"/>
+  <text x="362" y="120" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#A63D25">2 · ESTIMATION MATH</text>
+  <text x="362" y="146" font-family="'Newsreader', Georgia, serif" font-size="19" font-weight="600" fill="#171614">Phase-Boundary Wall</text>
+  <text x="362" y="174" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">EMA/DEMA smoothers count</text>
+  <text x="362" y="192" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">bytes &amp; files, then freeze at 99%</text>
+  <text x="362" y="210" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">during uncounted disk flushes,</text>
+  <text x="362" y="228" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">hash checks, and install hooks.</text>
+  <text x="362" y="266" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#6E6A60">Sources: progressbar-2 · Galaxus (2022)</text>
+
+  <!-- Arrow 2->3 -->
+  <path d="M630 190 L648 190" stroke="#A63D25" stroke-width="2"/>
+  <polygon points="648,185 656,190 648,195" fill="#A63D25"/>
+
+  <!-- Box 3 -->
+  <rect x="656" y="92" width="272" height="196" rx="8" fill="#F4F1EA" stroke="#DCD5C7"/>
+  <text x="674" y="120" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#3B5B8A">3 · HUMAN PERCEPTION</text>
+  <text x="674" y="146" font-family="'Newsreader', Georgia, serif" font-size="19" font-weight="600" fill="#171614">Terminal Vigilance</text>
+  <text x="674" y="174" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">Peak-and-end memory penalizes</text>
+  <text x="674" y="192" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">late pauses, while blink rate</text>
+  <text x="674" y="210" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">drops under scrutiny—stretching</text>
+  <text x="674" y="228" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#3A3832">every frozen second at 99%.</text>
+  <text x="674" y="266" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#6E6A60">Sources: Harrison · Gronier · Wang (2026)</text>
+</svg>

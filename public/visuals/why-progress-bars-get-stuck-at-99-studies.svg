@@ -1,0 +1,51 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-label="Comparison of four peer-reviewed progress bar studies from 2007 to 2026">
+  <rect width="960" height="440" rx="10" fill="#FCFBF7" stroke="#DCD5C7"/>
+  <text x="32" y="38" font-family="'JetBrains Mono', monospace" font-size="11" letter-spacing="1.6" fill="#A63D25" font-weight="600">EMPIRICAL EVIDENCE COMPARISON · PEER-REVIEWED HCI &amp; PSYCHOPHYSICS</text>
+  <text x="32" y="68" font-family="'Newsreader', Georgia, serif" font-size="24" font-weight="600" fill="#171614">Four Studies, One Progress Bar — Where the Findings Diverge</text>
+
+  <!-- Column Headers -->
+  <line x1="32" y1="90" x2="928" y2="90" stroke="#171614" stroke-width="1.5"/>
+  <text x="36" y="112" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#5D5950">STUDY &amp; DESIGN</text>
+  <text x="275" y="112" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#5D5950">WHAT WAS TESTED</text>
+  <text x="530" y="112" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#5D5950">PRIMARY EMPIRICAL FINDING</text>
+  <line x1="32" y1="124" x2="928" y2="124" stroke="#DCD5C7"/>
+
+  <!-- Row 1: Harrison 2007 -->
+  <rect x="32" y="132" width="6" height="62" rx="3" fill="#215A4D"/>
+  <text x="48" y="152" font-family="'Instrument Sans', sans-serif" font-size="14" font-weight="700" fill="#171614">Harrison et al. (UIST 2007)</text>
+  <text x="48" y="172" font-family="'JetBrains Mono', monospace" font-size="11" fill="#5D5950">990 paired comparisons</text>
+  <text x="275" y="152" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">9 motion functions of identical</text>
+  <text x="275" y="170" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">duration (Power, Early/Late Pause)</text>
+  <text x="530" y="152" font-family="'Instrument Sans', sans-serif" font-size="13" font-weight="600" fill="#1B4D42">Accelerating bars felt fastest; Late Pause</text>
+  <text x="530" y="170" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">felt slowest. Early Pause (25%) ≈ Linear.</text>
+  <line x1="32" y1="204" x2="928" y2="204" stroke="#EAE4D7"/>
+
+  <!-- Row 2: Harrison 2010 -->
+  <rect x="32" y="212" width="6" height="62" rx="3" fill="#2B7A69"/>
+  <text x="48" y="232" font-family="'Instrument Sans', sans-serif" font-size="14" font-weight="700" fill="#171614">Harrison et al. (CHI 2010)</text>
+  <text x="48" y="252" font-family="'JetBrains Mono', monospace" font-size="11" fill="#5D5950">Direct visual augmentations</text>
+  <text x="275" y="232" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">Solid bar vs. animated ribbing</text>
+  <text x="275" y="250" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">moving backwards &amp; decelerating</text>
+  <text x="530" y="232" font-family="'Instrument Sans', sans-serif" font-size="13" font-weight="600" fill="#1B4D42">Reduced perceived duration by 11%</text>
+  <text x="530" y="250" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">without changing true completion time.</text>
+  <line x1="32" y1="284" x2="928" y2="284" stroke="#EAE4D7"/>
+
+  <!-- Row 3: Gronier & Baudet 2019 (CONTRADICTION!) -->
+  <rect x="32" y="292" width="6" height="62" rx="3" fill="#A63D25"/>
+  <text x="48" y="312" font-family="'Instrument Sans', sans-serif" font-size="14" font-weight="700" fill="#A63D25">Gronier &amp; Baudet (2019)</text>
+  <text x="48" y="332" font-family="'JetBrains Mono', monospace" font-size="11" fill="#A63D25">N = 1,127 · 10-second wait</text>
+  <text x="275" y="312" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">Speed-up (30% @ 5s) vs. Slow-down</text>
+  <text x="275" y="330" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">(70% @ 5s) vs. Constant bar</text>
+  <text x="530" y="312" font-family="'Instrument Sans', sans-serif" font-size="13" font-weight="600" fill="#A63D25">No duration difference; Slow-down bar</text>
+  <text x="530" y="330" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">more appreciated (F=3.003, p=.050).</text>
+  <line x1="32" y1="364" x2="928" y2="364" stroke="#EAE4D7"/>
+
+  <!-- Row 4: Wang et al. 2026 -->
+  <rect x="32" y="372" width="6" height="52" rx="3" fill="#3B5B8A"/>
+  <text x="48" y="392" font-family="'Instrument Sans', sans-serif" font-size="14" font-weight="700" fill="#171614">Wang, Kang &amp; Rau (2026)</text>
+  <text x="48" y="410" font-family="'JetBrains Mono', monospace" font-size="11" fill="#5D5950">Bayesian psychometrics + eye-track</text>
+  <text x="275" y="392" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">Slow-down, speed-up, Bézier,</text>
+  <text x="275" y="410" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">and elastic UI motion curves</text>
+  <text x="530" y="392" font-family="'Instrument Sans', sans-serif" font-size="13" font-weight="600" fill="#24426E">Constant &amp; speed-up felt shorter; longer</text>
+  <text x="530" y="410" font-family="'Instrument Sans', sans-serif" font-size="13" fill="#2E2C27">waits tracked lower eye blink rates.</text>
+</svg>
